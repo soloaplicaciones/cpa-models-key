@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Catálogo de modelos por clave · CPA">
+  <title>Catálogo de modelos · CPA</title>
+  <style nonce="{{NONCE}}">{{CSS}}</style>
+</head>
+<body>
+  <main id="authGate" class="auth-shell">
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div id="sessionIcon" class="session-icon" aria-hidden="true"></div>
+      <h1 id="authTitle">Conectando con el panel</h1>
+      <p id="authMessage" class="auth-copy" role="status" aria-live="polite">Leyendo la sesión actual de CPAMC; no hace falta volver a escribir la clave de administración.</p>
+      <button id="retrySessionButton" class="button secondary wide" type="button" hidden>Reintentar la sesión del panel</button>
+      <form id="authForm" hidden>
+        <label for="managementKey">Clave de administración</label>
+        <input id="managementKey" type="password" autocomplete="off" spellcheck="false" required aria-label="Clave de administración">
+        <button class="button primary wide" type="submit">Conectar con la clave</button>
+      </form>
+      <p class="auth-footnote">La clave de administración solo se usa en esta página; nunca se guarda en el almacenamiento del navegador.</p>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5.5h16M4 12h10M4 18.5h13"/><circle cx="19" cy="18.5" r="1" fill="currentColor"/></svg>
+      </span>
+      <span class="brand-copy">
+        <strong>Catálogo de modelos</strong>
+        <span>Por clave · solo visibilidad</span>
+      </span>
+      <span id="visibilityNote" class="visibility-note">Este catálogo solo limita lo visible; no bloquea la inferencia.</span>
+      <span class="topbar-actions">
+        <span id="healthBadge" class="health-badge"><span class="status-dot neutral"></span><span>Conectando</span></span>
+        <button id="refreshButton" class="icon-button" type="button" aria-label="Recargar catálogo, modelos y claves" title="Recargar todo"></button>
+      </span>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Grupos y claves">
+        <div class="segmented" role="tablist" aria-label="Panel lateral">
+          <button id="tabGroupsButton" class="segmented-button" type="button" role="tab" aria-selected="true">Grupos</button>
+          <button id="tabKeysButton" class="segmented-button" type="button" role="tab" aria-selected="false">Claves</button>
+        </div>
+
+        <section id="groupsPanel" class="side-panel" aria-label="Grupos reutilizables">
+          <button id="newGroupButton" class="button primary wide" type="button">+ Nuevo grupo</button>
+          <nav id="groupList" class="side-list" aria-label="Lista de grupos"></nav>
+          <p id="groupsEmpty" class="empty-note" hidden>Todavía no hay grupos. Crea uno para reutilizarlo en varias claves.</p>
+        </section>
+
+        <section id="keysPanel" class="side-panel" aria-label="Claves de cliente" hidden>
+          <label class="search-field">
+            <span id="keySearchIcon" aria-hidden="true"></span>
+            <input id="keySearchInput" type="search" placeholder="Buscar clave o nota" autocomplete="off" aria-label="Buscar clave o nota">
+          </label>
+          <nav id="keyList" class="side-list" aria-label="Lista de claves"></nav>
+          <p id="keysEmpty" class="empty-note" hidden>No se encontraron claves que coincidan.</p>
+          <p id="keysNotice" class="form-note" role="status"></p>
+          <button id="manualToggleButton" class="button secondary wide" type="button" aria-expanded="false">Añadir una clave manualmente</button>
+          <form id="manualKeyForm" class="manual-form" hidden>
+            <label for="manualKeyInput">Clave de cliente</label>
+            <input id="manualKeyInput" type="password" autocomplete="off" spellcheck="false" aria-describedby="manualKeyNote">
+            <button class="button secondary wide" type="submit">Calcular su alcance y añadirla</button>
+            <p id="manualKeyNote" class="form-note">La clave solo se usa aquí, en tu navegador, para calcular el alcance SHA-256. No se envía ni se guarda; en el servidor solo queda ese alcance.</p>
+          </form>
+        </section>
+
+        <footer class="sidebar-foot">
+          <button id="orphansButton" class="button secondary wide" type="button" aria-pressed="false" hidden>Asignaciones sin clave visible</button>
+          <p id="revisionInfo" class="revision-info mono"></p>
+          <p class="sidebar-hint">Sin asignación, el catálogo de una clave no cambia. Una asignación vacía <span class="mono">[]</span> es explícita: sin modelos.</p>
+        </footer>
+      </aside>
+
+      <main class="main-stage">
+        <div id="errorBanner" class="error-banner" role="alert" hidden>
+          <span id="errorBannerText"></span>
+          <button id="errorBannerReload" class="button secondary compact" type="button" hidden>Recargar el catálogo guardado</button>
+          <button id="errorBannerRetry" class="button secondary compact" type="button" hidden>Reintentar</button>
+          <button id="errorBannerClose" class="icon-button" type="button" aria-label="Cerrar aviso"></button>
+        </div>
+        <section id="editor" class="editor" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <div class="command-wrap">
+      <div id="saveBar" class="commandbar" role="region" aria-label="Cambios sin guardar" data-visible="false">
+        <span class="status-dot warning" aria-hidden="true"></span>
+        <span id="saveBarText" class="commandbar-text">Hay cambios sin guardar</span>
+        <kbd class="shortcut" aria-hidden="true">Ctrl S</kbd>
+        <button id="discardButton" class="button secondary compact" type="button">Descartar</button>
+        <button id="saveButton" class="button primary compact" type="button" disabled>Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+  <script nonce="{{NONCE}}">{{JS}}</script>
+</body>
+</html>

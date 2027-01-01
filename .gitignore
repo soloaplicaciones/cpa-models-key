@@ -1,0 +1,7 @@
+/dist/
+/plugins/
+.env*
+config.yaml
+*.so
+*.dll
+*.dylib
