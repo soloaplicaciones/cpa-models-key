@@ -1,0 +1,27 @@
+{
+  "schema_version": 2,
+  "plugins": [
+    {
+      "id": "key-model-catalog",
+      "name": "Catálogo por clave",
+      "description": "Agrupa modelos y elige cuáles aparecen en /v1/models para cada clave. No restringe la inferencia. Panel en español.",
+      "author": "soloaplicaciones",
+      "version": "1.0.0",
+      "repository": "https://github.com/soloaplicaciones/key-model-access",
+      "license": "MIT",
+      "tags": ["Management", "Interceptor", "Models"],
+      "install": {
+        "type": "direct",
+        "artifacts": [
+          {
+            "goos": "linux",
+            "goarch": "amd64",
+            "url": "https://github.com/soloaplicaciones/key-model-access/releases/download/v1.0.0/key-model-catalog_1.0.0_linux_amd64.zip",
+            "sha256": "7391c68b8b671c1c1378921385af66bccc503f0f8e075aadae82aada5452afca",
+            "size": 1774912
+          }
+        ]
+      }
+    }
+  ]
+}

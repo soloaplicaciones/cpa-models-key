@@ -4,7 +4,20 @@ Elige qué modelos aparecen en `GET /v1/models` para cada clave de cliente. Crea
 
 **Solo cambia el listado.** No es un control de acceso: si alguien conoce el ID de un modelo oculto puede solicitarlo directamente. El plugin no intercepta las solicitudes de inferencia ni concede permisos. No lo uses para imponer límites de gasto o de autorización.
 
-## Instalación
+## Instalar desde el Store (CPA 8.2.0, Linux amd64)
+
+En el YAML de **CPA**, no en Docker Compose, añade la URL a `plugins.store-sources`. Conserva las demás fuentes, `dir` y `configs` que ya tengas:
+
+```yaml
+plugins:
+  enabled: true
+  store-sources:
+    - https://raw.githubusercontent.com/soloaplicaciones/key-model-access/main/registry.json
+```
+
+CPA combina la fuente oficial con esta entrada. No dupliques la URL oficial. Tras recargar la configuración, abre **Plugins → Store**, actualiza el listado, busca `key-model-catalog` de `soloaplicaciones` y pulsa **Instalar**. El registro no instala nada por sí solo. CPA verifica el SHA-256 del ZIP. Mantén el directorio de plugins en un volumen persistente con permisos de escritura. Si ya lo instalaste a mano, no dejes dos bibliotecas con el mismo ID.
+
+## Instalación manual
 
 Para CPA 8.2.0 con soporte de plugins, en Linux amd64. Descarga `key-model-catalog.so` de las publicaciones o compila en un sistema compatible con el host (Go ≥ 1.24, CGO y compilador C):
 
