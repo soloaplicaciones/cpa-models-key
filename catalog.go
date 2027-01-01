@@ -17,8 +17,8 @@ import (
 )
 
 const abiVersion = 1
-const base = "/v0/management/plugins/key-model-catalog"
-const resource = "/v0/resource/plugins/key-model-catalog/settings"
+const base = "/v0/management/plugins/cpa-models-key"
+const resource = "/v0/resource/plugins/cpa-models-key/settings"
 
 type document struct {
 	Groups      map[string][]string `json:"groups"`

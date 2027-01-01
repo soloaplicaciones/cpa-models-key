@@ -1,56 +1,59 @@
-# Catálogo por clave · CLIProxyAPI
+# cpa-models-key
 
-Elige qué modelos aparecen en `GET /v1/models` para cada clave de cliente. Crea grupos en español o con los nombres que prefieras, selecciona modelos y asigna uno o varios grupos a cada clave. No necesitas duplicar proveedores ni credenciales.
+Choose which models each API key sees in CLIProxyAPI (CPA). Create reusable groups of model IDs, assign one or more groups to a key, and preview the result before saving. The settings panel is in Spanish.
 
-**Solo cambia el listado.** No es un control de acceso: si alguien conoce el ID de un modelo oculto puede solicitarlo directamente. El plugin no intercepta las solicitudes de inferencia ni concede permisos. No lo uses para imponer límites de gasto o de autorización.
+**Visibility only, not authorization.** Filtering `GET /v1/models` does not prevent a client from requesting a hidden model by ID. Use a separate authorization policy if you need to restrict inference or spending.
 
-## Instalar desde el Store (CPA 8.2.0, Linux amd64)
+## Install from the CPA Store
 
-En el YAML de **CPA**, no en Docker Compose, añade la URL a `plugins.store-sources`. Conserva las demás fuentes, `dir` y `configs` que ya tengas:
+Tested with CPA 8.2.0 on Linux amd64. Add this source to the existing `plugins` section of your **CPA configuration**, not Docker Compose. Keep your other sources and plugin settings.
 
 ```yaml
 plugins:
   enabled: true
   store-sources:
-    - https://raw.githubusercontent.com/soloaplicaciones/key-model-access/main/registry.json
+    - https://raw.githubusercontent.com/soloaplicaciones/cpa-plugins/main/registry.json
 ```
 
-CPA combina la fuente oficial con esta entrada. No dupliques la URL oficial. Tras recargar la configuración, abre **Plugins → Store**, actualiza el listado, busca `key-model-catalog` de `soloaplicaciones` y pulsa **Instalar**. El registro no instala nada por sí solo. CPA verifica el SHA-256 del ZIP. Mantén el directorio de plugins en un volumen persistente con permisos de escritura. Si ya lo instalaste a mano, no dejes dos bibliotecas con el mismo ID.
+CPA includes the official Store automatically. Reload your configuration, open **Plugins → Store**, refresh, and install `cpa-models-key` by `soloaplicaciones`. CPA verifies the ZIP checksum. The source alone does not install plugins.
 
-## Instalación manual
+Open **cpa-models-key** in Management Center or visit `/v0/resource/plugins/cpa-models-key/settings` on your CPA host. Use HTTPS or localhost and sign in with your management key, not an inference key.
 
-Para CPA 8.2.0 con soporte de plugins, en Linux amd64. Descarga `key-model-catalog.so` de las publicaciones o compila en un sistema compatible con el host (Go ≥ 1.24, CGO y compilador C):
+## Moving from key-model-catalog 1.0.0
+
+`v0.1.0` starts a new release series under a **different plugin ID**. This is not an in-place Store update.
+
+1. Back up `plugins/key-model-catalog/catalog.json` if you saved groups. If `CPA_CATALOG_FILE` is set, back up that file instead and keep the same setting.
+2. Replace the old Store URL with the one above. Disable `key-model-catalog` before enabling the new plugin. Running both filters can hide more models than intended.
+3. If you use the default path, copy the backup to `plugins/cpa-models-key/catalog.json` **before** installing. Create the directory if needed. Do not overwrite an existing catalog. No schema conversion is required.
+4. Install the new plugin, verify the groups and test each key. Keep the backup until you have checked the results.
+
+## Configure visibility
+
+In **Grupos**, select **Nuevo grupo**, name the group and pick exact model IDs. In **Claves**, select a key, choose its groups and click **Guardar**. Refresh the model list in clients that cache it.
+
+| Assignment | Models returned |
+| --- | --- |
+| No assignment | Original CPA catalog |
+| Explicit empty assignment | No models |
+| One or more groups | Union of the selected IDs present in CPA, preserving CPA order and metadata |
+
+When assignments exist but CPA supplies no caller identity, the list is empty. The browser derives `caller_scope` locally. The catalog contains groups and derived identifiers, not raw API keys. Treat it as private. Missing keys in a management response do not cause assignments to be deleted. A stale save returns HTTP 409; reload and review your changes.
+
+## Storage and manual installation
+
+Persist the writable directory `plugins/cpa-models-key/` relative to the CPA working directory. To use another location, set `CPA_CATALOG_FILE` to an absolute path. Mount the directory rather than the file because writes use atomic replacement. Use one writer per file.
+
+For manual installation, download `cpa-models-key.so` from the [release](https://github.com/soloaplicaciones/cpa-models-key/releases/tag/v0.1.0) or build with Go 1.24+, CGO and a C compiler compatible with the host:
 
 ```sh
 go test ./...
 mkdir -p dist
-CGO_ENABLED=1 go build -trimpath -buildmode=c-shared -ldflags='-s -w' -o dist/key-model-catalog.so .
+CGO_ENABLED=1 go build -trimpath -buildmode=c-shared -ldflags='-s -w' -o dist/cpa-models-key.so .
 ```
 
-1. Copia la biblioteca a `plugins/linux/amd64/key-model-catalog.so` dentro del entorno de CPA. El ID es **`key-model-catalog`**, distinto del plugin de acceso. Evita mezclar filtros mientras haces pruebas.
-2. Integra este bloque en tu configuración, respetando las entradas existentes:
+Place the library in `plugins/linux/amd64/`, enable `plugins.enabled` and `plugins.configs.cpa-models-key.enabled`, then restart CPA. Do not install a second copy alongside a Store-managed library.
 
-```yaml
-plugins:
-  enabled: true
-  dir: plugins
-  configs:
-    key-model-catalog:
-      enabled: true
-```
+## Credits
 
-3. Usa un volumen persistente con permiso de escritura en `plugins/key-model-catalog/` o define `CPA_CATALOG_FILE` con la ruta absoluta de un archivo JSON en un directorio persistente. El valor predeterminado es `plugins/key-model-catalog/catalog.json`, relativo al directorio de trabajo de CPA. No montes solo el archivo: el guardado usa sustitución atómica. Una instancia escritora por archivo.
-4. Reinicia CPA. En el panel, abre **Catálogo por clave** o la ruta `/v0/resource/plugins/key-model-catalog/settings`. Usa HTTPS o localhost. La sesión debe ser de administración, no una clave de inferencia.
-
-## Uso
-
-- Crea un grupo, por ejemplo `Programación`. Marca los ID exactos que quieras mostrar. Guarda los cambios.
-- Selecciona una clave y asígnale los grupos. La vista previa muestra la selección. Los cambios se aplican al guardar, sin reinicio.
-- **Sin asignación:** conserva el catálogo de CPA. **Asignación vacía:** no muestra modelos. **Varios grupos:** unión sin añadir modelos que CPA no haya devuelto. Se mantiene el orden y la información de cada modelo.
-- Si el cliente guarda el catálogo en caché, vuelve a cargar sus modelos. Si falta la identidad del llamante y ya hay asignaciones, se devuelve una lista vacía. Las claves nuevas no heredan la selección de otra clave.
-
-La interfaz consulta las claves de CPA mediante `GET /v8/management/config/access/api-keys` y solo ante 404 prueba la ruta anterior. El navegador calcula `caller_scope` localmente. El archivo guarda grupos y asignaciones por identificador derivado, no claves en claro. Trátalo como dato privado. La interfaz no elimina asignaciones por el mero hecho de que una clave no aparezca en la consulta. Si dos ventanas editan simultáneamente, el segundo guardado de una revisión antigua devuelve 409: recarga y revisa los cambios.
-
-## Origen
-
-Proyecto independiente. Adapta el puente CGO, tipos de protocolo, procesamiento de listas y partes de la integración de sesión de [LTbinglingfeng/key-model-access](https://github.com/LTbinglingfeng/key-model-access) bajo [licencia MIT](LICENSE). No reutiliza sus políticas de autorización ni modifica su configuración.
+Independent project. The CGO bridge, protocol types, list processing and parts of the management session integration adapt [LTbinglingfeng/key-model-access](https://github.com/LTbinglingfeng/key-model-access) under the [MIT license](LICENSE). This plugin does not implement that project's authorization policies.

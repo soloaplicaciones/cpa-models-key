@@ -1,15 +1,15 @@
 (() => {
   "use strict";
 
-  // Contrato del backend propio (plugin key-model-catalog):
-  //   GET  /v0/management/plugins/key-model-catalog/catalog -> {groups:{nombre:[idModelo,...]},assignments:{scope:[nombre,...]},revision:"hash"}
-  //   PUT  /v0/management/plugins/key-model-catalog/catalog  (mismo documento, incluida revision) -> mismo formato; 409 = conflicto de revision
-  //   GET  /v0/management/plugins/key-model-catalog/models  -> {models:[id,...]}
+  // Contrato del backend propio (plugin cpa-models-key):
+  //   GET  /v0/management/plugins/cpa-models-key/catalog -> {groups:{nombre:[idModelo,...]},assignments:{scope:[nombre,...]},revision:"hash"}
+  //   PUT  /v0/management/plugins/cpa-models-key/catalog  (mismo documento, incluida revision) -> mismo formato; 409 = conflicto de revision
+  //   GET  /v0/management/plugins/cpa-models-key/models  -> {models:[id,...]}
   // Sin asignación para un scope: el catálogo no cambia. [] explícito: sin modelos.
   // Nunca se purgan asignaciones por ausencia en un listado: se conservan tal cual llegaron.
   const PATHS = {
-    catalog: "/v0/management/plugins/key-model-catalog/catalog",
-    models: "/v0/management/plugins/key-model-catalog/models",
+    catalog: "/v0/management/plugins/cpa-models-key/catalog",
+    models: "/v0/management/plugins/cpa-models-key/models",
     apiKeysV8: "/v8/management/config/access/api-keys",
     apiKeysV0: "/v0/management/api-keys"
   };

@@ -31,18 +31,18 @@ func handleMethod(method string, raw []byte) ([]byte, error) {
 		}
 		path := os.Getenv("CPA_CATALOG_FILE")
 		if path == "" {
-			path = "plugins/key-model-catalog/catalog.json"
+			path = "plugins/cpa-models-key/catalog.json"
 		}
 		if err := catalogs.load(path); err != nil {
 			return nil, err
 		}
-		return okEnvelope(registration{SchemaVersion: 10, Metadata: metadata{Name: "Catálogo por clave", Version: "1.0.0", Author: "soloaplicaciones", GitHubRepository: "https://github.com/soloaplicaciones/key-model-access"}, Capabilities: capabilities{ResponseInterceptor: true, ManagementAPI: true}})
+		return okEnvelope(registration{SchemaVersion: 10, Metadata: metadata{Name: "cpa-models-key", Version: "0.1.0", Author: "soloaplicaciones", GitHubRepository: "https://github.com/soloaplicaciones/cpa-models-key"}, Capabilities: capabilities{ResponseInterceptor: true, ManagementAPI: true}})
 	case "response.intercept_after":
 		return interceptModelList(raw)
 	case "management.register":
 		return okEnvelope(managementRegistrationResponse{
-			Routes:    []managementRoute{{"GET", base + "/catalog", "Consultar grupos"}, {"PUT", base + "/catalog", "Guardar grupos"}, {"GET", base + "/models", "Listar modelos registrados"}},
-			Resources: []resourceRoute{{"/settings", "Catálogo por clave", "Elegir los modelos visibles por clave"}},
+			Routes:    []managementRoute{{"GET", base + "/catalog", "Read groups"}, {"PUT", base + "/catalog", "Save groups"}, {"GET", base + "/models", "List registered models"}},
+			Resources: []resourceRoute{{"/settings", "cpa-models-key", "Choose which models each API key can see"}},
 		})
 	case "management.handle":
 		return handleManagement(raw)
