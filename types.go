@@ -80,10 +80,14 @@ type managementRequest struct {
 	HostCallbackID string `json:"host_callback_id"`
 }
 
-type hostAuthModelsResponse struct {
-	Credentials []struct {
-		Models []string `json:"models"`
-	} `json:"credentials"`
+type hostCatalog struct {
+	Models []publishedModel `json:"models"`
+}
+
+type publishedModel struct {
+	ID        string   `json:"id"`
+	OwnedBy   string   `json:"owned_by"`
+	Providers []string `json:"providers"`
 }
 
 type managementResponse struct {

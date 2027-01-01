@@ -9,6 +9,43 @@ import (
 	"testing"
 )
 
+func TestPublishedRoutes(t *testing.T) {
+	catalog := hostCatalog{Models: []publishedModel{
+		{ID: "auto", Providers: []string{"model-router"}},
+		{ID: "combo/gpt", OwnedBy: "model-router"},
+		{ID: "combo/gpt", Providers: []string{"model-router"}},
+		{ID: "gpt", OwnedBy: "combos"},
+	}}
+	got := catalog.selection()
+	if strings.Join(got.Models, ",") != "auto,combo/gpt,gpt" || strings.Join(got.Routes, ",") != "auto,combo/gpt" {
+		t.Fatalf("Unexpected catalog: %+v", got)
+	}
+	body := []byte(`{"data":[{"id":"gpt"},{"id":"combo/gpt","owned_by":"model-router"}]}`)
+	filtered := filterModelList(body, "openai", map[string]bool{"combo/gpt": true})
+	if string(filtered) != `{"data":[{"id":"combo/gpt","owned_by":"model-router"}]}` {
+		t.Fatalf("Unexpected route selection: %s", filtered)
+	}
+}
+
+func TestReloadBeforeFirstSave(t *testing.T) {
+	var s store
+	path := filepath.Join(t.TempDir(), "catalog.json")
+	for range 2 {
+		if err := s.load(path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	doc := document{Groups: map[string][]string{"Combo": {"combo/gpt"}}, Assignments: map[string][]string{}, Revision: s.current.Load().doc.Revision}
+	if _, err := s.save(doc); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.load(path); err == nil || len(s.current.Load().doc.Groups) != 1 {
+		t.Fatal("Lost saved group on reload with missing file")
+	}
+}
 func TestCatalog(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "catalog.json")
 	if err := catalogs.load(path); err != nil {

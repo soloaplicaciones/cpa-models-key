@@ -30,6 +30,8 @@ Open **cpa-models-key** in Management Center or visit `/v0/resource/plugins/cpa-
 
 ## Configure visibility
 
+The picker reads CPA's published catalog, including virtual aliases registered by [Model Router](https://github.com/markhuangai/cpa-plugin-model-router). Refresh the picker after saving routes. Search for `combo/` if you use that prefix. Aliases are marked **Model Router** even without a prefix. Selecting `combo/gpt-6.3-astra` does not select `gpt-6.3-astra` or any fallback target. Existing groups are not expanded automatically.
+
 In **Grupos**, select **Nuevo grupo**, name the group and pick exact model IDs. In **Claves**, select a key, choose its groups and click **Guardar**. Refresh the model list in clients that cache it.
 
 | Assignment | Models returned |
@@ -44,7 +46,7 @@ When assignments exist but CPA supplies no caller identity, the list is empty. T
 
 Persist the writable directory `plugins/cpa-models-key/` relative to the CPA working directory. To use another location, set `CPA_CATALOG_FILE` to an absolute path. Mount the directory rather than the file because writes use atomic replacement. Use one writer per file.
 
-For manual installation, download `cpa-models-key.so` from the [release](https://github.com/soloaplicaciones/cpa-models-key/releases/tag/v0.1.0) or build with Go 1.24+, CGO and a C compiler compatible with the host:
+For manual installation, download `cpa-models-key.so` from the [release](https://github.com/soloaplicaciones/cpa-models-key/releases/tag/v0.1.1) or build with Go 1.24+, CGO and a C compiler compatible with the host:
 
 ```sh
 go test ./...

@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"maps"
 	"net/http"
 	"slices"
 	"strings"
@@ -12,23 +11,38 @@ func managementModelCatalog(callbackID string) ([]byte, error) {
 	if callbackID == "" {
 		return managementJSON(http.StatusServiceUnavailable, map[string]string{"error": "El registro de modelos de CPA no está disponible"})
 	}
-	catalog, err := hostAuthModels(callbackID)
-	if err != nil || catalog.Credentials == nil {
-		return managementJSON(http.StatusServiceUnavailable, map[string]string{"error": "El registro de modelos de CPA no está disponible"})
+	// Virtual routes have no credential of their own. Read CPA's published
+	// catalog rather than the per-credential host.auth.models inventory.
+	catalog, err := hostModelCatalog(callbackID)
+	if err != nil || catalog.Models == nil {
+		return managementJSON(http.StatusServiceUnavailable, map[string]string{"error": "El catálogo publicado de CPA no está disponible"})
 	}
+	return managementJSON(http.StatusOK, catalog.selection())
+}
 
-	seen := make(map[string]struct{})
-	for _, credential := range catalog.Credentials {
-		for _, model := range credential.Models {
-			if model != "" {
-				seen[model] = struct{}{}
+type modelSelection struct {
+	Models []string `json:"models"`
+	Routes []string `json:"routes,omitempty"`
+}
+
+func (c hostCatalog) selection() modelSelection {
+	result := modelSelection{Models: make([]string, 0, len(c.Models))}
+	// CPA returns IDs in deterministic order. Merge providers for the same ID.
+	for _, model := range c.Models {
+		id := strings.TrimSpace(model.ID)
+		if id == "" {
+			continue
+		}
+		if n := len(result.Models); n == 0 || result.Models[n-1] != id {
+			result.Models = append(result.Models, id)
+		}
+		if model.OwnedBy == "model-router" || slices.Contains(model.Providers, "model-router") {
+			if n := len(result.Routes); n == 0 || result.Routes[n-1] != id {
+				result.Routes = append(result.Routes, id)
 			}
 		}
 	}
-	models := make([]string, 0, len(seen))
-	models = slices.AppendSeq(models, maps.Keys(seen))
-	slices.Sort(models)
-	return managementJSON(http.StatusOK, map[string][]string{"models": models})
+	return result
 }
 
 func filterModelList(raw []byte, sourceFormat string, allowed map[string]bool) []byte {

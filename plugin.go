@@ -36,7 +36,7 @@ func handleMethod(method string, raw []byte) ([]byte, error) {
 		if err := catalogs.load(path); err != nil {
 			return nil, err
 		}
-		return okEnvelope(registration{SchemaVersion: 10, Metadata: metadata{Name: "cpa-models-key", Version: "0.1.0", Author: "soloaplicaciones", GitHubRepository: "https://github.com/soloaplicaciones/cpa-models-key"}, Capabilities: capabilities{ResponseInterceptor: true, ManagementAPI: true}})
+		return okEnvelope(registration{SchemaVersion: 10, Metadata: metadata{Name: "cpa-models-key", Version: "0.1.1", Author: "soloaplicaciones", GitHubRepository: "https://github.com/soloaplicaciones/cpa-models-key"}, Capabilities: capabilities{ResponseInterceptor: true, ManagementAPI: true}})
 	case "response.intercept_after":
 		return interceptModelList(raw)
 	case "management.register":

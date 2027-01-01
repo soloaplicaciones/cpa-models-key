@@ -52,6 +52,7 @@
     manualScopes: new Set(),  // scopes añadidos pegando una clave de cliente
     keys: [],                 // [{scope, name, mask}] resueltas y ordenadas
     models: [],
+    routes: new Set(),
     modelsError: "",
     keysError: "",
     keysNotice: "",
@@ -409,7 +410,7 @@
     const payload = await api(PATHS.models, { method: "GET" });
     if (!payload || !Array.isArray(payload.models)) throw new Error("El catálogo de modelos del servidor no tuvo el formato esperado {models:[...]}.");
     const models = [...new Set(payload.models.map((m) => String(m).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-    return { models, error: models.length ? "" : "El servidor no devolvió ningún modelo disponible. Puedes seguir editando grupos con los modelos ya guardados, pero no añadir nuevos hasta que haya modelos." };
+    return { models, routes: new Set(payload.routes), error: models.length ? "" : "El servidor no devolvió ningún modelo disponible. Puedes seguir editando grupos con los modelos ya guardados, pero no añadir nuevos hasta que haya modelos." };
   }
 
   // --- Carga remota ---
@@ -434,9 +435,11 @@
 
     if (modelsResult.status === "fulfilled") {
       state.models = modelsResult.value.models;
+      state.routes = modelsResult.value.routes;
       state.modelsError = modelsResult.value.error || "";
     } else {
       state.models = [];
+      state.routes.clear();
       state.modelsError = `No se pudo cargar la lista de modelos: ${(modelsResult.reason && modelsResult.reason.message) || modelsResult.reason}`;
     }
 
@@ -605,6 +608,7 @@
         return `<button class="model-row" type="button" role="checkbox" aria-checked="${checked ? "true" : "false"}" data-toggle-model="${escapeHTML(id)}" data-group="${escapeHTML(groupName)}">
           <span class="model-check">${icons.check}</span>
           <span class="model-id">${escapeHTML(id)}</span>
+          ${state.routes.has(id) ? '<span class="model-in-group">Model Router</span>' : ""}
           ${checked ? '<span class="model-in-group">en el grupo</span>' : ""}
         </button>`;
       }).join("");

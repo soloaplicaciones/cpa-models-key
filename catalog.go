@@ -92,7 +92,13 @@ func (s *store) load(path string) error {
 		if err != nil {
 			return err
 		}
-	} else if !os.IsNotExist(err) || s.current.Load() != nil {
+	} else if !os.IsNotExist(err) {
+		return err
+	} else if prev := s.current.Load(); prev != nil {
+		// CPA may reconfigure plugins while other model providers register.
+		if path == s.path && len(prev.doc.Groups) == 0 && len(prev.doc.Assignments) == 0 {
+			return nil
+		}
 		return err
 	}
 	next, err := compile(doc)

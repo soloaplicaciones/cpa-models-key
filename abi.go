@@ -133,15 +133,15 @@ func decodeJSON(raw []byte, target any) error {
 	return nil
 }
 
-func hostAuthModels(callbackID string) (hostAuthModelsResponse, error) {
-	var result hostAuthModelsResponse
+func hostModelCatalog(callbackID string) (hostCatalog, error) {
+	var result hostCatalog
 	request, err := json.Marshal(struct {
 		HostCallbackID string `json:"host_callback_id"`
 	}{HostCallbackID: callbackID})
 	if err != nil {
 		return result, err
 	}
-	method := C.CString("host.auth.models")
+	method := C.CString("host.model.catalog")
 	defer C.free(unsafe.Pointer(method))
 	requestBytes := C.CBytes(request)
 	defer C.free(requestBytes)
@@ -149,14 +149,14 @@ func hostAuthModels(callbackID string) (hostAuthModelsResponse, error) {
 	code := C.call_host_api(method, (*C.uint8_t)(requestBytes), C.size_t(len(request)), &response)
 	defer C.free_host_buffer(response)
 	if code != 0 || response.ptr == nil || response.len == 0 {
-		return result, fmt.Errorf("host.auth.models devolvió el código %d", code)
+		return result, fmt.Errorf("host.model.catalog devolvió el código %d", code)
 	}
 	var env envelope
 	if err := decodeJSON(C.GoBytes(response.ptr, C.int(response.len)), &env); err != nil {
 		return result, err
 	}
 	if !env.OK {
-		return result, fmt.Errorf("Falló host.auth.models")
+		return result, fmt.Errorf("Falló host.model.catalog")
 	}
 	if err := decodeJSON(env.Result, &result); err != nil {
 		return result, err
